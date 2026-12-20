@@ -1051,21 +1051,22 @@ function renderLive(name, modem, graphs, board) {
 		   — is precisely the interesting case, and it rendered no row at all
 		   while the body below treated that same text as an error. Raised by
 		   review, 2026-09-20. */
-		if (ai && (ai.nw_error != null || ai.apn || ai.state_text || ai.ceer_text)) {
+		/* Under 5G SA the row does not exist. A standalone 5G modem
+		   registers with the 5G core (without an APN) and then opens a PDU
+		   session (with one); there is no EPS attach, and MBIM's LTE Attach
+		   Info only ever describes that one — a T99W175 on Telenor SE said
+		   "detached" while it had its data session
+		   (ddimension/luci-app-wwand#19, 2026-12-19/20). The APN it reports
+		   there is the LTE attach profile, which SA does not use, so nothing
+		   of the row is true for the connection. Kept only when it carries a
+		   cause: a refused LTE fallback attach is still worth seeing. */
+		var saNoEps = ai && /^5G-SA/.test(modem.rat || '') &&
+			ai.nw_error == null && !ai.ceer_text;
+		if (ai && !saNoEps && (ai.nw_error != null || ai.apn || ai.state_text || ai.ceer_text)) {
 			var aMsg = [];
 			if (ai.nw_error != null)
 				aMsg.push(ai.nw_error_text || _('cause %d').format(ai.nw_error));
-			/* "detached" under 5G SA is no failure: a standalone 5G modem
-			   registers with the 5G core and performs no EPS (LTE) attach at
-			   all, and MBIM's LTE Attach Info only ever reports that one — a
-			   T99W175 on Telenor SE said "detached" while it had its data
-			   session (ddimension/luci-app-wwand#19, 2026-12-19). Said as what
-			   it is, not shown as the attach state. */
-			var saNoEps = /^5G-SA/.test(modem.rat || '') && ai.state === 0 &&
-				ai.nw_error == null && !ai.ceer_text;
-			if (saNoEps)
-				aMsg.push(_('not used — 5G SA registers without an EPS attach'));
-			else if (ai.state_text)
+			if (ai.state_text)
 				aMsg.push(ai.state_text);
 			/* the modem's own extended error report (AT+CEER), which is where
 			   the reason usually lives: MBIM reports the attach STATE reliably
@@ -1078,7 +1079,7 @@ function renderLive(name, modem, graphs, board) {
 			if (ai.apn)
 				aMsg.push(_('APN %s').format(ai.apn));
 
-			srvRows.push([ term(_('EPS attach'), _('The LTE/5G attach the modem performed, and the 3GPP cause when the network refused it. Reported separately from registration because the two can fail independently — a wrong attach APN registers fine and never attaches')),
+			srvRows.push([ term(_('EPS attach'), _('The LTE (EPS) attach the modem performed, and the 3GPP cause when the network refused it. Reported separately from registration because the two can fail independently — a wrong attach APN registers fine and never attaches')),
 				(ai.nw_error != null || ai.ceer_text)
 					? E('span', { 'style': 'color:#c00;font-weight:bold' }, [ aMsg.join(' · ') ])
 					: aMsg.join(' · ') ]);
