@@ -1055,7 +1055,17 @@ function renderLive(name, modem, graphs, board) {
 			var aMsg = [];
 			if (ai.nw_error != null)
 				aMsg.push(ai.nw_error_text || _('cause %d').format(ai.nw_error));
-			if (ai.state_text)
+			/* "detached" under 5G SA is no failure: a standalone 5G modem
+			   registers with the 5G core and performs no EPS (LTE) attach at
+			   all, and MBIM's LTE Attach Info only ever reports that one — a
+			   T99W175 on Telenor SE said "detached" while it had its data
+			   session (ddimension/luci-app-wwand#19, 2026-12-19). Said as what
+			   it is, not shown as the attach state. */
+			var saNoEps = /^5G-SA/.test(modem.rat || '') && ai.state === 0 &&
+				ai.nw_error == null && !ai.ceer_text;
+			if (saNoEps)
+				aMsg.push(_('not used — 5G SA registers without an EPS attach'));
+			else if (ai.state_text)
 				aMsg.push(ai.state_text);
 			/* the modem's own extended error report (AT+CEER), which is where
 			   the reason usually lives: MBIM reports the attach STATE reliably
