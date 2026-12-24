@@ -224,20 +224,20 @@ msgstr ""
 msgid "5G NR neighbour cells"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1537
+#: htdocs/luci-static/resources/view/wwand/settings.js:1539
 msgid ""
 "5G bands for non-standalone operation, where a 5G carrier rides on an LTE "
 "anchor. Which of the two lists applies depends on the network: the Status "
 "page names the mode the modem is actually in."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1535
+#: htdocs/luci-static/resources/view/wwand/settings.js:1537
 msgid ""
 "5G bands for standalone operation, where the modem talks 5G only with no LTE "
 "anchor."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1533
+#: htdocs/luci-static/resources/view/wwand/settings.js:1535
 msgid ""
 "5G bands. This modem has one 5G band list for standalone and non-standalone "
 "operation alike."
@@ -455,7 +455,7 @@ msgstr ""
 msgid "Applied, except the band settings — the modem refused them (%s)."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1550
+#: htdocs/luci-static/resources/view/wwand/settings.js:1578
 msgid "Apply"
 msgstr ""
 
@@ -1081,6 +1081,12 @@ msgid ""
 "follows by itself when it was the old one."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/wwand/settings.js:1548
+msgid ""
+"Every technology that is on needs at least one band. \"Reset to defaults\" "
+"checks all bands the modem supports."
+msgstr ""
+
 #: htdocs/luci-static/resources/wwand/modemopts.js:443
 msgid "Extra AT init commands"
 msgstr ""
@@ -1120,7 +1126,7 @@ msgstr ""
 msgid "Firmware"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1621
+#: htdocs/luci-static/resources/view/wwand/settings.js:1649
 msgid "Firmware protocol mode"
 msgstr ""
 
@@ -1420,6 +1426,7 @@ msgid ""
 "and a QMI modem that turns out not to carry QMAP lands on <em>raw_ip</em>."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/wwand/settings.js:1565
 #: htdocs/luci-static/resources/wwand/graph.js:164
 msgid "LTE"
 msgstr ""
@@ -1469,7 +1476,7 @@ msgstr ""
 msgid "Latitude and longitude as the receiver last reported them."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1539
+#: htdocs/luci-static/resources/view/wwand/settings.js:1547
 msgid ""
 "Leave every band unchecked (and the fallback empty) to let the modem use all "
 "supported bands."
@@ -1818,15 +1825,27 @@ msgstr ""
 msgid "NMEA stream"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1536
+#: htdocs/luci-static/resources/view/wwand/settings.js:1566
+msgid "NR5G"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/wwand/settings.js:1567
+msgid "NR5G NSA"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/wwand/settings.js:1538
 msgid "NR5G NSA bands"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1534
+#: htdocs/luci-static/resources/view/wwand/settings.js:1566
+msgid "NR5G SA"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/wwand/settings.js:1536
 msgid "NR5G SA bands"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1532
+#: htdocs/luci-static/resources/view/wwand/settings.js:1534
 msgid "NR5G bands"
 msgstr ""
 
@@ -1906,6 +1925,13 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/wwand/settings.js:1313
 msgid "No answer from the network."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/wwand/settings.js:1574
+msgid ""
+"No band checked for %s: this modem would be left without a band there. Check "
+"at least one, use \"Reset to defaults\" for all bands the modem supports, or "
+"turn the technology off under Radio technologies."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/wwand/settings.js:835
@@ -2328,11 +2354,11 @@ msgstr ""
 msgid "Protocol"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1639
+#: htdocs/luci-static/resources/view/wwand/settings.js:1667
 msgid "Protocol switch failed: %s."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1638
+#: htdocs/luci-static/resources/view/wwand/settings.js:1666
 msgid "Protocol switch to %s issued — the modem resets."
 msgstr ""
 
@@ -2759,7 +2785,7 @@ msgstr ""
 msgid "Reset modem now"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1555
+#: htdocs/luci-static/resources/view/wwand/settings.js:1583
 msgid "Reset radio/band/usage/roaming settings to defaults?"
 msgstr ""
 
@@ -2779,7 +2805,7 @@ msgid ""
 "or dropped off USB."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1599
+#: htdocs/luci-static/resources/view/wwand/settings.js:1627
 msgid "Reset to defaults"
 msgstr ""
 
@@ -2811,7 +2837,15 @@ msgstr ""
 msgid "Restore now"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1531
+#: htdocs/luci-static/resources/view/wwand/settings.js:1533
+msgid ""
+"Restrict LTE to these bands. Keep at least one checked: this modem takes an "
+"empty list as \"no LTE band\" — Reset to defaults checks every band it "
+"supports, and LTE is turned off under Radio technologies. A narrowed list is "
+"a way to pin a known-good band, not a way to improve a working link."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/wwand/settings.js:1532
 msgid ""
 "Restrict LTE to these bands. Leave everything unchecked to let the modem use "
 "all bands it supports — a narrowed list is a way to pin a known-good band, "
@@ -2830,7 +2864,7 @@ msgstr ""
 msgid "Revision"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1644
+#: htdocs/luci-static/resources/view/wwand/settings.js:1672
 msgid ""
 "Rewrites the modem firmware mode (QMI ↔ MBIM). The modem resets; use only "
 "when the other mode is known to work on this module. The daemon clears a "
@@ -3297,11 +3331,11 @@ msgstr ""
 msgid "Switch now"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1642
+#: htdocs/luci-static/resources/view/wwand/settings.js:1670
 msgid "Switch protocol"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1633
+#: htdocs/luci-static/resources/view/wwand/settings.js:1661
 msgid ""
 "Switch the modem firmware to %s? The modem resets and re-enumerates — its "
 "connections come back on their own. A \"Control protocol\" pinned on the "
@@ -3309,7 +3343,7 @@ msgid ""
 "contradicts disables hardware recovery for this modem."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1632
+#: htdocs/luci-static/resources/view/wwand/settings.js:1660
 msgid ""
 "Switch the modem firmware to MBIM? The modem resets and re-enumerates. Some "
 "firmwares reject MBIM even though the switch itself succeeds — if the modem "
@@ -3327,7 +3361,7 @@ msgid ""
 "NMEA over the QMI location service, natively or over the MBIM passthrough."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1623
+#: htdocs/luci-static/resources/view/wwand/settings.js:1651
 msgid "Switch to %s"
 msgstr ""
 
@@ -3742,7 +3776,7 @@ msgstr ""
 msgid "This modem does not offer USSD."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/wwand/settings.js:1543
+#: htdocs/luci-static/resources/view/wwand/settings.js:1552
 msgid ""
 "This modem forgets its bands when it is power-cycled, so they are kept in "
 "the router configuration (band_lte / band_nr of the modem) and applied again "

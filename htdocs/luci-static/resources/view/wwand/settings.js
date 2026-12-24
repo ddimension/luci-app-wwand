@@ -1528,7 +1528,9 @@ return view.extend({
 				can('roaming_preference') ? row(_('Roaming'), roamSel,
 					_('Which networks the modem may register on. "Home only" refuses roaming partners outright — useful against accidental cross-border charges, and the reason a SIM that works elsewhere may show "no service" here.')) : '',
 				can('lte_bands') ? row(_('LTE bands'), ltePicker,
-					_('Restrict LTE to these bands. Leave everything unchecked to let the modem use all bands it supports — a narrowed list is a way to pin a known-good band, not a way to improve a working link.')) : '',
+					settable
+						? _('Restrict LTE to these bands. Leave everything unchecked to let the modem use all bands it supports — a narrowed list is a way to pin a known-good band, not a way to improve a working link.')
+						: _('Restrict LTE to these bands. Keep at least one checked: this modem takes an empty list as "no LTE band" — Reset to defaults checks every band it supports, and LTE is turned off under Radio technologies. A narrowed list is a way to pin a known-good band, not a way to improve a working link.')) : '',
 				(sharedNr && can('nr5g_sa_bands')) ? row(_('NR5G bands'), saPicker,
 					_('5G bands. This modem has one 5G band list for standalone and non-standalone operation alike.')) : '',
 				(!sharedNr && can('nr5g_sa_bands')) ? row(_('NR5G SA bands'), saPicker,
@@ -1536,7 +1538,14 @@ return view.extend({
 				(!sharedNr && can('nr5g_nsa_bands')) ? row(_('NR5G NSA bands'), nsaPicker,
 					_('5G bands for non-standalone operation, where a 5G carrier rides on an LTE anchor. Which of the two lists applies depends on the network: the Status page names the mode the modem is actually in.')) : '',
 				E('p', { 'style': 'margin:6px 0 0;color:var(--fg-color-2,#666)' }, E('em', {},
-					_('Leave every band unchecked (and the fallback empty) to let the modem use all supported bands.'))),
+					/* only the Fibocom +GTACT path (it reports `settable`) has an
+					   "all bands" for an empty list; QMI and MBIM write an empty
+					   mask as no band and the daemon refuses it (wwand
+					   netsel_ops modem_set_settings; ddimension/wwand#4, an
+					   MF286D left without LTE, 2026-12-24) */
+					settable
+						? _('Leave every band unchecked (and the fallback empty) to let the modem use all supported bands.')
+						: _('Every technology that is on needs at least one band. "Reset to defaults" checks all bands the modem supports.'))),
 				/* +GTACT is not NV: the daemon keeps the lists in the modem's
 				   uci section and re-applies them at every start */
 				(s.persistent === false) ? E('p', { 'style': 'margin:6px 0 0;color:var(--fg-color-2,#666)' }, E('em', {},
@@ -1546,7 +1555,26 @@ return view.extend({
 				E('button', { 'class': 'btn cbi-button cbi-button-apply',
 					disabled: (settable && settable.length == 0) ? '' : null,
 					click: ui.createHandlerFn(self, function() {
-						return self.apply(data.modem, collect());
+						var out = collect();
+						/* the daemon refuses it too; said here by name, before
+						   anything is sent */
+						/* a technology unticked above may lose its bands: the
+						   daemon keeps them for when it comes back */
+						var mode = (out.mode_preference != null) ? out.mode_preference : (+s.mode_preference || 0);
+						var emptied = !settable ? [
+							[ 'lte_bands', s.lte_bands, _('LTE'), 0x10 ],
+							[ 'nr5g_sa_bands', s.nr5g_sa_bands, sharedNr ? _('NR5G') : _('NR5G SA'), 0x40 ],
+							[ 'nr5g_nsa_bands', s.nr5g_nsa_bands, _('NR5G NSA'), 0x40 ],
+						].filter(function(g) {
+							return Array.isArray(out[g[0]]) && !out[g[0]].length &&
+								Array.isArray(g[1]) && g[1].length && (mode & g[3]) &&
+								!(sharedNr && g[0] == 'nr5g_nsa_bands');
+						}) : [];
+						if (emptied.length) {
+							ui.addNotification(null, E('p', _('No band checked for %s: this modem would be left without a band there. Check at least one, use "Reset to defaults" for all bands the modem supports, or turn the technology off under Radio technologies.').format(emptied.map(function(g) { return g[2]; }).join(', '))), 'error');
+							return;
+						}
+						return self.apply(data.modem, out);
 					}) }, _('Apply')),
 				' ',
 				E('button', { 'class': 'btn cbi-button cbi-button-reset',
